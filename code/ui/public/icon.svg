@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#8e3b46"/>
+  <g fill="#fbf7f2">
+    <!-- a little 5x5 stitch heart -->
+    <rect x="136" y="136" width="48" height="48" rx="10"/>
+    <rect x="328" y="136" width="48" height="48" rx="10"/>
+    <rect x="88"  y="184" width="48" height="48" rx="10"/>
+    <rect x="136" y="184" width="48" height="48" rx="10"/>
+    <rect x="184" y="184" width="48" height="48" rx="10"/>
+    <rect x="280" y="184" width="48" height="48" rx="10"/>
+    <rect x="328" y="184" width="48" height="48" rx="10"/>
+    <rect x="376" y="184" width="48" height="48" rx="10"/>
+    <rect x="88"  y="232" width="48" height="48" rx="10"/>
+    <rect x="136" y="232" width="48" height="48" rx="10"/>
+    <rect x="184" y="232" width="48" height="48" rx="10"/>
+    <rect x="232" y="232" width="48" height="48" rx="10"/>
+    <rect x="280" y="232" width="48" height="48" rx="10"/>
+    <rect x="328" y="232" width="48" height="48" rx="10"/>
+    <rect x="376" y="232" width="48" height="48" rx="10"/>
+    <rect x="136" y="280" width="48" height="48" rx="10"/>
+    <rect x="184" y="280" width="48" height="48" rx="10"/>
+    <rect x="232" y="280" width="48" height="48" rx="10"/>
+    <rect x="280" y="280" width="48" height="48" rx="10"/>
+    <rect x="328" y="280" width="48" height="48" rx="10"/>
+    <rect x="184" y="328" width="48" height="48" rx="10"/>
+    <rect x="232" y="328" width="48" height="48" rx="10"/>
+    <rect x="280" y="328" width="48" height="48" rx="10"/>
+    <rect x="232" y="376" width="48" height="48" rx="10"/>
+  </g>
+</svg>

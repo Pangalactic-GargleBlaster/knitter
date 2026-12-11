@@ -110,6 +110,41 @@ h2 {
   padding: 1.25rem 1rem;
 }
 
+/*
+ * Tall screens (phones, iPad in portrait): the photo stays pinned at the top and only the
+ * parameters below it scroll. On wide screens the square photo is taller than the window,
+ * so there'd be no room left for the parameters; there the whole page scrolls instead.
+ */
+@media (max-aspect-ratio: 4/5) {
+  main {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .tab {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #tab-create {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #tab-create .image-area {
+    flex: none;
+  }
+
+  #tab-create .params {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 .params h2:not(:first-child) {
   margin-top: 1.75rem;
 }
@@ -239,6 +274,10 @@ h2 {
 
 /* ---------- New pattern: brightness histogram ---------- */
 
+.segmented + .histogram {
+  margin-top: 0.75rem;
+}
+
 /* Mid-tone background so both very light and very dark yarn colors stand out. */
 .histogram {
   border-radius: 12px;
@@ -257,11 +296,6 @@ h2 {
 .histogram .baseline {
   stroke: rgb(43 37 35 / 0.25);
   stroke-width: 1;
-}
-
-.histogram .label {
-  font-size: 11px;
-  fill: var(--ink);
 }
 
 .histogram .threshold line {

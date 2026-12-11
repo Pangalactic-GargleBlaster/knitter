@@ -2,10 +2,14 @@
 
 import { gridFromDimensions, gridFromStitches, isStitchCount, MAX_STITCHES, parseNumber } from '../backend/grid';
 import type { GridSize } from '../backend/grid';
-import { CellAnalysis } from './cell-analysis';
+import { assignColors } from '../backend/histogram';
+import { gradientMagnitude } from '../backend/sharpness';
+import { CellAnalysis, type MeasuredCells } from './cell-analysis';
 import { ColorList } from './color-list';
 import { HistogramView } from './histogram-view';
-import { PhotoView } from './photo-view';
+import { PhotoView, type ViewMode } from './photo-view';
+
+type Measure = 'brightness' | 'sharpness';
 
 export function setUpCreateTab() {
   const canvas = document.querySelector<HTMLCanvasElement>('#photo-canvas')!;
@@ -18,6 +22,50 @@ export function setUpCreateTab() {
 
   const analysis = new CellAnalysis(view, histogram);
   view.onViewChange = () => analysis.refresh();
+
+  // What each stitch's value is: its brightness, or its sharpness (how much brightness
+  // changes around it, computed on the grid of cell brightness values).
+  let measure: Measure = 'brightness';
+  /** The GPU's cell brightness values, and the values the histogram and pattern use. */
+  let measured: MeasuredCells | null = null;
+  let values: MeasuredCells | null = null;
+
+  function updateValues() {
+    values =
+      measured && measure === 'sharpness'
+        ? { ...measured, values: gradientMagnitude(measured.values, measured.columns, measured.rows) }
+        : measured;
+    histogram.setValues(values?.values ?? null); // reports its lines -> pattern below
+  }
+
+  analysis.onMeasured = (cells) => {
+    measured = cells;
+    updateValues();
+  };
+
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[name="measure"]')) {
+    input.addEventListener('change', () => {
+      measure = input.value as Measure;
+      histogram.resetThresholds(); // brightness and sharpness have different ranges
+      updateValues();
+    });
+  }
+
+  // The pattern: each cell gets the color of its range. Rebuilt whenever new measurements
+  // arrive (pan/zoom/grid), the measure changes, a line is dragged, or the colors change.
+  histogram.onThresholdsChange = (thresholds) => {
+    if (!values) {
+      view.setPattern(null);
+      return;
+    }
+    // No lines (too little contrast for this many colors): everything gets the first color.
+    const cells = assignColors(values.values, thresholds ?? []);
+    view.setPattern({ columns: values.columns, rows: values.rows, cells, colors: colors.colors() });
+  };
+
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[name="view-mode"]')) {
+    input.addEventListener('change', () => view.setMode(input.value as ViewMode));
+  }
 
   setUpPhoto(canvas, view, analysis);
   setUpGridSize(view);

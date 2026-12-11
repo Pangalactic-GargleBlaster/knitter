@@ -11,6 +11,17 @@ const MAX_ZOOM = 10;
 /** The grid sits inside the square with this margin on each side (fraction of the square's width, i.e. the window's width). */
 const GRID_MARGIN = 0.05;
 
+export type ViewMode = 'image' | 'pattern';
+
+/** A pattern to draw: a palette index per cell (row by row, top first), as from assignColors. */
+export interface Pattern {
+  columns: number;
+  rows: number;
+  cells: Uint8Array;
+  /** Hex colors; a cell index with no color here (NO_COLOR) is left empty. */
+  colors: string[];
+}
+
 interface Rect {
   x: number;
   y: number;
@@ -41,6 +52,12 @@ export class PhotoView {
   /** Fingers or mouse buttons currently down, in screen coordinates. */
   private readonly pointers = new Map<number, Point>();
   private drawPending = false;
+  private viewChangePending = false;
+
+  private mode: ViewMode = 'image';
+  private pattern: Pattern | null = null;
+  /** The pattern at one pixel per stitch; stretched over the grid when drawn. */
+  private readonly patternCanvas = document.createElement('canvas');
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
@@ -68,6 +85,33 @@ export class PhotoView {
     this.grid = grid;
     this.clampView();
     this.requestDraw();
+  }
+
+  /** Show the photo with the grid ('image'), or the pattern inside the grid ('pattern'). */
+  setMode(mode: ViewMode) {
+    this.mode = mode;
+    this.requestDraw(false);
+  }
+
+  /** New pattern colors for the current grid, or null to show none. */
+  setPattern(pattern: Pattern | null) {
+    this.pattern = pattern;
+    if (pattern) {
+      const { columns, rows, cells, colors } = pattern;
+      const rgb = colors.map(hexToRgb);
+      this.patternCanvas.width = columns;
+      this.patternCanvas.height = rows;
+      const ctx = this.patternCanvas.getContext('2d')!;
+      const pixels = ctx.createImageData(columns, rows);
+      for (let i = 0; i < cells.length; i++) {
+        const color = rgb[cells[i]];
+        if (!color) continue; // off the photo: leave transparent
+        pixels.data.set(color, i * 4);
+        pixels.data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }
+    this.requestDraw(false);
   }
 
   /** The part of the photo under the grid (in photo pixels) and the grid size, or null if either is missing. */
@@ -227,13 +271,22 @@ export class PhotoView {
     this.onViewChange?.();
   }
 
-  private requestDraw() {
+  /**
+   * Redraw on the next frame. `viewChanged` = the photo, grid, zoom or pan moved, so the
+   * pattern must be measured again; redraws for new pattern data or mode pass false
+   * (otherwise each new pattern would trigger another measurement, forever).
+   */
+  private requestDraw(viewChanged = true) {
+    this.viewChangePending ||= viewChanged;
     if (this.drawPending) return;
     this.drawPending = true;
     requestAnimationFrame(() => {
       this.drawPending = false;
       this.draw();
-      this.onViewChange?.();
+      if (this.viewChangePending) {
+        this.viewChangePending = false;
+        this.onViewChange?.();
+      }
     });
   }
 
@@ -251,7 +304,6 @@ export class PhotoView {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(this.image, 0, 0);
 
-    // Grid, drawn in device pixels so lines stay crisp.
     if (!this.grid) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const f = this.frame();
@@ -259,6 +311,17 @@ export class PhotoView {
     const top = f.y * dpr;
     const width = f.w * dpr;
     const height = f.h * dpr;
+
+    // Pattern mode: the pattern covers the photo inside the grid; the margin still shows the photo.
+    // (Only if the pattern was measured for this grid size; otherwise wait for the next one.)
+    const p = this.pattern;
+    if (this.mode === 'pattern' && p && p.columns === this.grid.columns && p.rows === this.grid.rows) {
+      ctx.imageSmoothingEnabled = false; // hard-edged cells, not a blur
+      ctx.drawImage(this.patternCanvas, left, top, width, height);
+      ctx.imageSmoothingEnabled = true;
+    }
+
+    // Grid, drawn in device pixels so lines stay crisp.
     const line = Math.max(1, Math.round(dpr));
     const crisp = (v: number) => Math.round(v) + (line % 2 ? 0.5 : 0);
 
@@ -287,6 +350,11 @@ export class PhotoView {
 function clampAxis(pos: number, length: number, frameStart: number, frameLength: number): number {
   if (length < frameLength) return frameStart + (frameLength - length) / 2;
   return Math.min(frameStart, Math.max(frameStart + frameLength - length, pos));
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 function midpoint(a: Point, b: Point): Point {

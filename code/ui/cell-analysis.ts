@@ -1,5 +1,6 @@
-// Keeps the histogram in sync with the photo and grid: whenever the grid, zoom or pan
-// changes, measure every stitch cell on the GPU and update the histogram.
+// Keeps the measurements in sync with the photo and grid: whenever the grid, zoom or pan
+// changes, measure every stitch cell's brightness on the GPU and report it (onMeasured).
+// The histogram is only used here for messages (no WebGPU, errors).
 // At most one GPU measurement runs at a time; changes that arrive meanwhile are
 // coalesced into a single follow-up, so dragging stays smooth.
 
@@ -8,7 +9,17 @@ import { ImageProcessor } from '../backend/image-processor';
 import type { HistogramView } from './histogram-view';
 import type { PhotoView } from './photo-view';
 
+/** Brightness of every cell (0-255, -1 = off the photo), row by row from the top. */
+export interface MeasuredCells {
+  values: Float32Array;
+  columns: number;
+  rows: number;
+}
+
 export class CellAnalysis {
+  /** Called with each new measurement (null when there's nothing to measure). */
+  onMeasured?: (cells: MeasuredCells | null) => void;
+
   private processor: ImageProcessor | null = null;
   /** Processors replaced while a measurement was running; destroyed once it finishes. */
   private retired: ImageProcessor[] = [];
@@ -29,6 +40,7 @@ export class CellAnalysis {
     const device = await getGpuDevice();
     if (!device) {
       this.unsupported = true;
+      this.onMeasured?.(null);
       this.histogram.setMessage("This device doesn't support WebGPU, which Knitter needs to read the photo.");
       return;
     }
@@ -56,20 +68,28 @@ export class CellAnalysis {
         const selection = this.view.gridSelection();
         const processor = this.processor;
         if (!processor || !selection) {
-          if (!this.unsupported) this.histogram.setValues(null);
+          if (!this.unsupported) this.publish(null);
           continue;
         }
         const { region, grid } = selection;
         const values = await processor.sampleCells(region, grid.columns, grid.rows);
-        if (!this.stale) this.histogram.setValues(values);
+        // Show it even if the view has moved since (it's at most a frame old): while she's
+        // dragging, every result is overtaken by a newer request, and waiting would mean
+        // nothing updates until she lets go.
+        this.publish({ values, columns: grid.columns, rows: grid.rows });
       } while (this.stale);
     } catch (error) {
       console.error(error);
+      this.onMeasured?.(null);
       this.histogram.setMessage('Something went wrong while reading the photo.');
     } finally {
       this.running = false;
       this.cleanUp();
     }
+  }
+
+  private publish(cells: MeasuredCells | null) {
+    this.onMeasured?.(cells);
   }
 
   private cleanUp() {

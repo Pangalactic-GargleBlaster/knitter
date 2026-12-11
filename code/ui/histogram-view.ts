@@ -1,5 +1,5 @@
-// Brightness histogram of the stitch cells, with draggable lines where one color changes
-// to the next. Bars are drawn in the color their brightness range will be knitted in.
+// Histogram of a per-stitch value (brightness or sharpness, 0-255), with draggable lines
+// where one color changes to the next. Bars are drawn in the color their range will be knitted in.
 
 import {
   buildHistogram,
@@ -11,15 +11,15 @@ import {
 } from '../backend/histogram';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const HEIGHT = 150;
+const HEIGHT = 140;
 /** Space above the plot for the teardrop handles. */
 const HANDLE_SPACE = 28;
-/** Space below the plot for the min/max labels. */
-const LABEL_SPACE = 18;
+/** Space below the plot's baseline. */
+const BOTTOM_SPACE = 8;
 /** Left/right padding so handles at the ends aren't cut off. */
 const PAD_X = 12;
 
-const DEFAULT_MESSAGE = 'Choose a photo and a grid size to see how bright each stitch is.';
+const DEFAULT_MESSAGE = 'Choose a photo and a grid size to see the stitches here.';
 
 export class HistogramView {
   /** Called whenever the lines move (by dragging, or because colors or the photo changed). */
@@ -74,6 +74,11 @@ export class HistogramView {
     this.notify();
   }
 
+  /** Forget where she put the lines (spread them evenly again), e.g. when the values mean something else. */
+  resetThresholds() {
+    this.chosen = null;
+  }
+
   /** Show a message instead of a histogram. */
   setMessage(text: string) {
     this.customMessage = text;
@@ -100,7 +105,7 @@ export class HistogramView {
   }
 
   private get plotBottom() {
-    return HEIGHT - LABEL_SPACE;
+    return HEIGHT - BOTTOM_SPACE;
   }
 
   /** Width of one histogram value on screen. */
@@ -172,7 +177,7 @@ export class HistogramView {
     const thresholds = this.thresholds();
     this.message.textContent = thresholds
       ? ''
-      : `This part of the photo doesn't have enough different brightness levels for ${this.colors.length} colors.`;
+      : `This part of the photo doesn't have enough different levels for ${this.colors.length} colors.`;
 
     // Bars
     const bars = el('g', { class: 'bars' });
@@ -196,11 +201,8 @@ export class HistogramView {
     });
     this.svg.append(bars);
 
-    // Baseline and min/max labels
     this.svg.append(
       el('line', { class: 'baseline', x1: PAD_X, x2: width - PAD_X, y1: this.plotBottom, y2: this.plotBottom }),
-      el('text', { class: 'label', x: PAD_X, y: HEIGHT - 4, 'text-anchor': 'start' }, String(h.min)),
-      el('text', { class: 'label', x: width - PAD_X, y: HEIGHT - 4, 'text-anchor': 'end' }, String(h.max)),
     );
 
     // Lines with teardrop handles

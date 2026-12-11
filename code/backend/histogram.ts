@@ -36,6 +36,21 @@ export function colorIndex(value: number, thresholds: number[]): number {
   return k;
 }
 
+/** Marks a cell that is off the photo (no color). */
+export const NO_COLOR = 255;
+
+/**
+ * The pattern: each cell gets the color of the brightness range it falls in.
+ * Same layout as the input (row by row, top row first); NO_COLOR for cells off the photo.
+ */
+export function assignColors(values: Float32Array, thresholds: number[]): Uint8Array {
+  const out = new Uint8Array(values.length);
+  for (let i = 0; i < values.length; i++) {
+    out[i] = values[i] < 0 ? NO_COLOR : colorIndex(Math.round(values[i]), thresholds);
+  }
+  return out;
+}
+
 /** Can `colorCount` colors each get at least one brightness value? */
 export function hasRoomFor(h: Histogram, colorCount: number): boolean {
   return h.max - h.min + 1 >= colorCount;

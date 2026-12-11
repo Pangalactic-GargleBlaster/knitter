@@ -32,6 +32,17 @@
         </div>
 
         <div class="params">
+          <div class="segmented" role="radiogroup" aria-label="Show">
+            <label>
+              <input type="radio" name="view-mode" value="image" checked />
+              <span>Image</span>
+            </label>
+            <label>
+              <input type="radio" name="view-mode" value="pattern" />
+              <span>Pattern</span>
+            </label>
+          </div>
+
           <h2>Colors</h2>
           <ul id="color-list" class="color-list">
             <li id="add-color-item">
@@ -39,7 +50,17 @@
             </li>
           </ul>
 
-          <h2>Brightness</h2>
+          <h2>Pattern from</h2>
+          <div class="segmented" role="radiogroup" aria-label="Pattern from">
+            <label>
+              <input type="radio" name="measure" value="brightness" checked />
+              <span>Brightness</span>
+            </label>
+            <label>
+              <input type="radio" name="measure" value="sharpness" />
+              <span>Sharpness</span>
+            </label>
+          </div>
           <div id="histogram"></div>
 
           <h2>Grid size</h2>
@@ -57,26 +78,26 @@
           <div id="fields-stitches" class="field-row">
             <label class="field">
               <span>Width</span>
-              <input id="stitches-width" type="text" inputmode="numeric" autocomplete="off" placeholder="stitches" />
+              <input id="stitches-width" type="text" value="30" inputmode="numeric" autocomplete="off" placeholder="stitches" />
             </label>
             <label class="field">
               <span>Height</span>
-              <input id="stitches-height" type="text" inputmode="numeric" autocomplete="off" placeholder="rows" />
+              <input id="stitches-height" type="text" value="30" inputmode="numeric" autocomplete="off" placeholder="rows" />
             </label>
           </div>
 
           <div id="fields-dimensions" class="field-row" hidden>
             <label class="field">
               <span>Width (cm)</span>
-              <input id="dimensions-width" type="text" inputmode="decimal" autocomplete="off" />
+              <input id="dimensions-width" type="text" value="30" inputmode="decimal" autocomplete="off" />
             </label>
             <label class="field">
               <span>Height (cm)</span>
-              <input id="dimensions-height" type="text" inputmode="decimal" autocomplete="off" />
+              <input id="dimensions-height" type="text" value="30" inputmode="decimal" autocomplete="off" />
             </label>
             <label class="field">
               <span>Stitch size (cm)</span>
-              <input id="dimensions-stitch" type="text" inputmode="decimal" autocomplete="off" />
+              <input id="dimensions-stitch" type="text" value="1" inputmode="decimal" autocomplete="off" />
             </label>
           </div>
 

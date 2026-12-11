@@ -19,7 +19,7 @@
       <!-- Tab 1: create a new pattern -->
       <section id="tab-create" class="tab" aria-labelledby="tab-button-create">
         <div class="image-area">
-          <img id="photo" alt="Selected photo" hidden />
+          <canvas id="photo-canvas" aria-label="Selected photo with pattern grid" hidden></canvas>
           <button id="choose-photo" class="choose-photo" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
@@ -38,6 +38,49 @@
               <button id="add-color" class="add-color" type="button" aria-label="Add a color">+</button>
             </li>
           </ul>
+
+          <h2>Brightness</h2>
+          <div id="histogram"></div>
+
+          <h2>Grid size</h2>
+          <div class="segmented" role="radiogroup" aria-label="Grid size">
+            <label>
+              <input type="radio" name="grid-mode" value="stitches" checked />
+              <span>Number of stitches</span>
+            </label>
+            <label>
+              <input type="radio" name="grid-mode" value="dimensions" />
+              <span>Dimensions</span>
+            </label>
+          </div>
+
+          <div id="fields-stitches" class="field-row">
+            <label class="field">
+              <span>Width</span>
+              <input id="stitches-width" type="text" inputmode="numeric" autocomplete="off" placeholder="stitches" />
+            </label>
+            <label class="field">
+              <span>Height</span>
+              <input id="stitches-height" type="text" inputmode="numeric" autocomplete="off" placeholder="rows" />
+            </label>
+          </div>
+
+          <div id="fields-dimensions" class="field-row" hidden>
+            <label class="field">
+              <span>Width (cm)</span>
+              <input id="dimensions-width" type="text" inputmode="decimal" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Height (cm)</span>
+              <input id="dimensions-height" type="text" inputmode="decimal" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Stitch size (cm)</span>
+              <input id="dimensions-stitch" type="text" inputmode="decimal" autocomplete="off" />
+            </label>
+          </div>
+
+          <p id="grid-summary" class="hint" aria-live="polite"></p>
         </div>
       </section>
 

@@ -54,11 +54,19 @@ h2 {
   overflow: hidden;
 }
 
-.image-area img {
+/* Gestures on the photo go to our code (pinch/drag), not to page scrolling or zooming. */
+#photo-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
   display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#photo-canvas.dragging {
+  cursor: grabbing;
 }
 
 .choose-photo {
@@ -102,6 +110,98 @@ h2 {
   padding: 1.25rem 1rem;
 }
 
+.params h2:not(:first-child) {
+  margin-top: 1.75rem;
+}
+
+/* Radio group shown as a row of segments; the checked one is highlighted. */
+.segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: #ece3d8;
+}
+
+.segmented label {
+  flex: 1;
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented span {
+  display: block;
+  padding: 0.6rem 0.5rem;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.segmented input:checked + span {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.field-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* 16px text so iOS doesn't zoom the page when a field is focused. */
+.field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.field input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #c0392b;
+  background: #fdf1ef;
+}
+
+.hint {
+  min-height: 1.2em;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 /* Swatches in a row, wrapping to a new line if there are many; "+" is always last. */
 .color-list {
   --swatch: 56px;
@@ -113,8 +213,87 @@ h2 {
   gap: 0.9rem;
 }
 
+.color-list {
+  position: relative; /* swatch positions are measured relative to the row */
+}
+
+/* Swatches can be dragged to reorder, so touches on them don't scroll the page. */
 .color-item {
   position: relative;
+  touch-action: none;
+}
+
+.color-item.dragging {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.color-item.dragging .color-picker {
+  transform: scale(1.12);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+}
+
+.color-item.dragging .remove-color {
+  display: none;
+}
+
+/* ---------- New pattern: brightness histogram ---------- */
+
+/* Mid-tone background so both very light and very dark yarn colors stand out. */
+.histogram {
+  border-radius: 12px;
+  background: #b9aea3;
+  overflow: hidden;
+}
+
+.histogram svg {
+  display: block;
+  width: 100%;
+  touch-action: none; /* line dragging */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.histogram .baseline {
+  stroke: rgb(43 37 35 / 0.25);
+  stroke-width: 1;
+}
+
+.histogram .label {
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+.histogram .threshold line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.histogram .teardrop {
+  fill: white;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.histogram .hit {
+  fill: transparent;
+  cursor: ew-resize;
+}
+
+.histogram svg.dragging,
+.histogram svg.dragging .hit {
+  cursor: ew-resize;
+}
+
+.histogram-message {
+  margin: 0;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.histogram-message:not(:empty) {
+  padding-bottom: 0.75rem;
 }
 
 .color-picker {

@@ -15,11 +15,57 @@
     <title>Knitter</title>
   </head>
   <body>
-    <main id="app">
-      <h1>Knitter</h1>
-      <p class="tagline">Photos into knitting charts.</p>
-      <ul id="status"></ul>
+    <main>
+      <!-- Tab 1: create a new pattern -->
+      <section id="tab-create" class="tab" aria-labelledby="tab-button-create">
+        <div class="image-area">
+          <img id="photo" alt="Selected photo" hidden />
+          <button id="choose-photo" class="choose-photo" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span>Choose a photo</span>
+          </button>
+          <button id="change-photo" class="change-photo" type="button" hidden>Change photo</button>
+          <input id="photo-input" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="params">
+          <h2>Colors</h2>
+          <ul id="color-list" class="color-list">
+            <li id="add-color-item">
+              <button id="add-color" class="add-color" type="button" aria-label="Add a color">+</button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Tab 2: saved patterns and progress -->
+      <section id="tab-patterns" class="tab" aria-labelledby="tab-button-patterns" hidden>
+        <div class="empty-state">
+          <h2>No patterns yet</h2>
+          <p>Patterns you create will show up here, along with your progress.</p>
+        </div>
+      </section>
     </main>
+
+    <nav class="tab-bar" role="tablist" aria-label="Sections">
+      <button id="tab-button-create" role="tab" data-tab="tab-create" aria-selected="true" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span>New pattern</span>
+      </button>
+      <button id="tab-button-patterns" role="tab" data-tab="tab-patterns" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <rect x="14" y="14" width="6" height="6" rx="1" />
+        </svg>
+        <span>My patterns</span>
+      </button>
+    </nav>
+
     <div id="update-banner" hidden>
       <span>A new version is ready.</span>
       <button id="update-button" type="button">Update</button>

@@ -1,47 +1,243 @@
 :root {
   --bg: #fbf7f2;
+  --surface: #ffffff;
   --ink: #2b2523;
+  --muted: #8a7f79;
+  --line: #e6ddd3;
   --accent: #8e3b46;
+  --tab-bar-height: 64px;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
 }
 
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Leave room for the tab bar (and the iPhone home indicator) at the bottom. */
 main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.5rem;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 }
 
-h1 {
-  color: var(--accent);
-  margin-bottom: 0.25rem;
+h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
 }
 
-.tagline {
-  margin-top: 0;
-  opacity: 0.7;
+/* ---------- New pattern: photo area ---------- */
+
+/* A square as tall as the window is wide. */
+.image-area {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #efe7dc;
+  overflow: hidden;
 }
 
-#status {
+.image-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.choose-photo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.choose-photo svg {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.change-photo {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(43 37 35 / 0.75);
+  color: white;
+  font-size: 0.9rem;
+}
+
+/* ---------- New pattern: parameters ---------- */
+
+.params {
+  padding: 1.25rem 1rem;
+}
+
+/* Swatches in a row, wrapping to a new line if there are many; "+" is always last. */
+.color-list {
+  --swatch: 56px;
   list-style: none;
+  margin: 0;
   padding: 0;
-  line-height: 1.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
 }
+
+.color-item {
+  position: relative;
+}
+
+.color-picker {
+  display: block;
+  width: var(--swatch);
+  height: var(--swatch);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+
+.color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-picker::-webkit-color-swatch {
+  border: 0;
+  border-radius: 11px;
+}
+
+.color-picker::-moz-color-swatch {
+  border: 0;
+  border-radius: 11px;
+}
+
+/* Small "×" badge on the swatch's top-right corner, with a bigger invisible tap area. */
+.remove-color {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.remove-color::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.add-color {
+  display: block;
+  width: var(--swatch);
+  height: var(--swatch);
+  padding: 0;
+  border: 1.5px dashed var(--muted);
+  border-radius: 12px;
+  background: none;
+  color: var(--accent);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+/* ---------- My patterns ---------- */
+
+.empty-state {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state h2 {
+  color: var(--ink);
+}
+
+/* ---------- Bottom tab bar ---------- */
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.tab-bar button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.tab-bar button[aria-selected='true'] {
+  color: var(--accent);
+}
+
+.tab-bar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* ---------- Update banner (sits above the tab bar) ---------- */
 
 #update-banner {
   position: fixed;
   left: 1rem;
   right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 0.75rem);
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -52,12 +248,7 @@ h1 {
   color: var(--bg);
 }
 
-#update-banner[hidden] {
-  display: none;
-}
-
 #update-banner button {
-  font: inherit;
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: 8px;

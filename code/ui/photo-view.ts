@@ -56,8 +56,8 @@ export class PhotoView {
 
   private mode: ViewMode = 'image';
   private pattern: Pattern | null = null;
-  /** The pattern at one pixel per stitch; stretched over the grid when drawn. */
-  private readonly patternCanvas = document.createElement('canvas');
+  /** The pattern as one shape per color, in cell units; scaled onto the grid when drawn. */
+  private patternShapes: { color: string; path: Path2D }[] = [];
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
@@ -96,21 +96,7 @@ export class PhotoView {
   /** New pattern colors for the current grid, or null to show none. */
   setPattern(pattern: Pattern | null) {
     this.pattern = pattern;
-    if (pattern) {
-      const { columns, rows, cells, colors } = pattern;
-      const rgb = colors.map(hexToRgb);
-      this.patternCanvas.width = columns;
-      this.patternCanvas.height = rows;
-      const ctx = this.patternCanvas.getContext('2d')!;
-      const pixels = ctx.createImageData(columns, rows);
-      for (let i = 0; i < cells.length; i++) {
-        const color = rgb[cells[i]];
-        if (!color) continue; // off the photo: leave transparent
-        pixels.data.set(color, i * 4);
-        pixels.data[i * 4 + 3] = 255;
-      }
-      ctx.putImageData(pixels, 0, 0);
-    }
+    this.patternShapes = pattern ? buildShapes(pattern) : [];
     this.requestDraw(false);
   }
 
@@ -312,37 +298,43 @@ export class PhotoView {
     const width = f.w * dpr;
     const height = f.h * dpr;
 
+    // Cells and lines are placed at their exact (fractional) positions; nothing is snapped to
+    // whole pixels, so every cell has the same width and sits exactly under its grid lines.
+    // The browser's anti-aliasing takes care of edges that fall between pixels.
+    const cellW = width / this.grid.columns;
+    const cellH = height / this.grid.rows;
+
     // Pattern mode: the pattern covers the photo inside the grid; the margin still shows the photo.
     // (Only if the pattern was measured for this grid size; otherwise wait for the next one.)
     const p = this.pattern;
     if (this.mode === 'pattern' && p && p.columns === this.grid.columns && p.rows === this.grid.rows) {
-      ctx.imageSmoothingEnabled = false; // hard-edged cells, not a blur
-      ctx.drawImage(this.patternCanvas, left, top, width, height);
-      ctx.imageSmoothingEnabled = true;
+      ctx.setTransform(cellW, 0, 0, cellH, left, top); // 1 unit = 1 cell
+      for (const { color, path } of this.patternShapes) {
+        ctx.fillStyle = color;
+        ctx.fill(path);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
 
-    // Grid, drawn in device pixels so lines stay crisp.
-    const line = Math.max(1, Math.round(dpr));
-    const crisp = (v: number) => Math.round(v) + (line % 2 ? 0.5 : 0);
-
+    // Grid lines, 1 CSS pixel wide.
     ctx.strokeStyle = 'white';
-    ctx.lineWidth = line;
+    ctx.lineWidth = dpr;
     ctx.beginPath();
     for (let i = 1; i < this.grid.columns; i++) {
-      const x = crisp(left + (i * width) / this.grid.columns);
+      const x = left + i * cellW;
       ctx.moveTo(x, top);
       ctx.lineTo(x, top + height);
     }
     for (let j = 1; j < this.grid.rows; j++) {
-      const y = crisp(top + (j * height) / this.grid.rows);
+      const y = top + j * cellH;
       ctx.moveTo(left, y);
       ctx.lineTo(left + width, y);
     }
     ctx.stroke();
 
     // Slightly heavier outline around the whole grid.
-    ctx.lineWidth = line * 2;
-    ctx.strokeRect(Math.round(left), Math.round(top), Math.round(width), Math.round(height));
+    ctx.lineWidth = dpr * 2;
+    ctx.strokeRect(left, top, width, height);
   }
 }
 
@@ -352,9 +344,24 @@ function clampAxis(pos: number, length: number, frameStart: number, frameLength:
   return Math.min(frameStart, Math.max(frameStart + frameLength - length, pos));
 }
 
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+/**
+ * One shape per color made of all that color's cells (1 unit = 1 cell), with runs of
+ * same-colored cells in a row merged into one rectangle. Filling one shape per color means
+ * neighboring cells of the same color have no faint anti-aliased seam between them.
+ */
+function buildShapes({ columns, rows, cells, colors }: Pattern): { color: string; path: Path2D }[] {
+  const paths = colors.map(() => new Path2D());
+  for (let y = 0; y < rows; y++) {
+    let x = 0;
+    while (x < columns) {
+      const index = cells[y * columns + x];
+      let end = x + 1;
+      while (end < columns && cells[y * columns + end] === index) end++;
+      paths[index]?.rect(x, y, end - x, 1); // no path for NO_COLOR: off the photo stays empty
+      x = end;
+    }
+  }
+  return colors.map((color, i) => ({ color, path: paths[i] }));
 }
 
 function midpoint(a: Point, b: Point): Point {

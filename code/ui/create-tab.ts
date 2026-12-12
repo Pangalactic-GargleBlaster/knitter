@@ -3,7 +3,9 @@
 import { gridFromDimensions, gridFromStitches, isStitchCount, MAX_STITCHES, parseNumber } from '../backend/grid';
 import type { GridSize } from '../backend/grid';
 import { assignColors } from '../backend/histogram';
+import { newPatternId, type SavedPattern } from '../backend/pattern';
 import { gradientMagnitude } from '../backend/sharpness';
+import { putPattern } from '../backend/storage';
 import { CellAnalysis, type MeasuredCells } from './cell-analysis';
 import { ColorList } from './color-list';
 import { HistogramView } from './histogram-view';
@@ -11,7 +13,8 @@ import { PhotoView, type ViewMode } from './photo-view';
 
 type Measure = 'brightness' | 'sharpness';
 
-export function setUpCreateTab() {
+/** `onSaved` is called with the new pattern's id once it's stored. */
+export function setUpCreateTab(onSaved: (id: string) => void) {
   const canvas = document.querySelector<HTMLCanvasElement>('#photo-canvas')!;
   const view = new PhotoView(canvas);
 
@@ -69,6 +72,57 @@ export function setUpCreateTab() {
 
   setUpPhoto(canvas, view, analysis);
   setUpGridSize(view);
+  setUpSave(view, onSaved);
+}
+
+// --- Save ---
+
+function setUpSave(view: PhotoView, onSaved: (id: string) => void) {
+  const button = document.querySelector<HTMLButtonElement>('#save-pattern')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#save-dialog')!;
+  const form = dialog.querySelector('form')!;
+  const nameInput = document.querySelector<HTMLInputElement>('#save-name')!;
+  const cancel = document.querySelector<HTMLButtonElement>('#save-cancel')!;
+
+  button.addEventListener('click', () => {
+    if (!view.currentPattern()) {
+      alert("The pattern isn't ready yet. Wait a moment and try again.");
+      return;
+    }
+    nameInput.value = '';
+    dialog.showModal();
+  });
+
+  // Cancel and Escape just close it. The form (method="dialog") closes it on submit.
+  cancel.addEventListener('click', () => dialog.close());
+
+  // Submitted with a valid name: the Save button, or Enter in the name field.
+  form.addEventListener('submit', async () => {
+    // Take the pattern as it is now (it may have kept updating behind the dialog).
+    const current = view.currentPattern();
+    if (!current) return;
+    const { pattern, aspect } = current;
+    const now = Date.now();
+    const saved: SavedPattern = {
+      id: newPatternId(),
+      name: nameInput.value.trim(),
+      createdAt: now,
+      updatedAt: now,
+      columns: pattern.columns,
+      rows: pattern.rows,
+      aspect,
+      colors: [...pattern.colors],
+      cells: pattern.cells.slice(),
+      currentRow: 1,
+    };
+    try {
+      await putPattern(saved);
+    } catch {
+      alert("Sorry, the pattern couldn't be saved.");
+      return;
+    }
+    onSaved(saved.id);
+  });
 }
 
 // --- Photo ---
@@ -77,6 +131,7 @@ function setUpPhoto(canvas: HTMLCanvasElement, view: PhotoView, analysis: CellAn
   const input = document.querySelector<HTMLInputElement>('#photo-input')!;
   const chooseButton = document.querySelector<HTMLButtonElement>('#choose-photo')!;
   const changeButton = document.querySelector<HTMLButtonElement>('#change-photo')!;
+  const saveButton = document.querySelector<HTMLButtonElement>('#save-pattern')!;
   let currentUrl: string | null = null;
 
   chooseButton.addEventListener('click', () => input.click());
@@ -104,6 +159,7 @@ function setUpPhoto(canvas: HTMLCanvasElement, view: PhotoView, analysis: CellAn
     canvas.hidden = false;
     chooseButton.hidden = true;
     changeButton.hidden = false;
+    saveButton.hidden = false;
     view.setImage(image);
     analysis.setImage(image);
   });

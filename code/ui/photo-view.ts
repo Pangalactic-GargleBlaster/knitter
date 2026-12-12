@@ -100,6 +100,16 @@ export class PhotoView {
     this.requestDraw(false);
   }
 
+  /**
+   * The pattern for the current photo and grid, with the finished piece's proportions;
+   * null if there's no photo yet or the pattern for this grid size hasn't been measured yet.
+   */
+  currentPattern(): { pattern: Pattern; aspect: number } | null {
+    const { pattern, grid } = this;
+    if (!this.image || !pattern || !grid || pattern.columns !== grid.columns || pattern.rows !== grid.rows) return null;
+    return { pattern, aspect: grid.aspect };
+  }
+
   /** The part of the photo under the grid (in photo pixels) and the grid size, or null if either is missing. */
   gridSelection(): { region: ImageRegion; grid: GridSize } | null {
     if (!this.image || !this.grid || this.size === 0) return null;

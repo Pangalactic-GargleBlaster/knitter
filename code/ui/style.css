@@ -92,16 +92,30 @@ h2 {
   stroke-linejoin: round;
 }
 
-.change-photo {
+/* Small dark pill buttons over the photo or chart, in one of its corners. */
+.overlay-button {
   position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
   padding: 0.5rem 0.9rem;
   border: 0;
   border-radius: 999px;
   background: rgb(43 37 35 / 0.75);
   color: white;
   font-size: 0.9rem;
+}
+
+.overlay-button.top-left {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.overlay-button.top-right {
+  right: 0.75rem;
+  top: 0.75rem;
+}
+
+.overlay-button.bottom-right {
+  right: 0.75rem;
+  bottom: 0.75rem;
 }
 
 /* ---------- New pattern: parameters ---------- */
@@ -111,8 +125,9 @@ h2 {
 }
 
 /*
- * Tall screens (phones, iPad in portrait): the photo stays pinned at the top and only the
- * parameters below it scroll. On wide screens the square photo is taller than the window,
+ * Tall screens (phones, iPad in portrait): on the screens with a square on top (.split:
+ * New pattern, and one saved pattern), the square stays pinned at the top and only the
+ * parameters below it scroll. On wide screens the square is taller than the window,
  * so there'd be no room left for the parameters; there the whole page scrolls instead.
  */
 @media (max-aspect-ratio: 4/5) {
@@ -127,17 +142,18 @@ h2 {
     overscroll-behavior: contain;
   }
 
-  #tab-create {
+  .split {
+    height: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
-  #tab-create .image-area {
+  .split .image-area {
     flex: none;
   }
 
-  #tab-create .params {
+  .split .params {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -400,6 +416,209 @@ h2 {
 
 .empty-state h2 {
   color: var(--ink);
+}
+
+.pattern-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.pattern-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.pattern-item:active {
+  background: #f3ece3;
+}
+
+/* A fixed square, so names line up whatever the pattern's proportions. */
+.pattern-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pattern-thumb canvas {
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.pattern-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pattern-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pattern-info span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- One pattern ---------- */
+
+.chart-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pattern-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Row slider: first and last row under its ends, the selected row above the thumb.
+ * --fraction (0..1, set from code) is where the thumb is along the track.
+ */
+.row-slider {
+  --thumb: 28px;
+  --fraction: 0;
+  position: relative;
+  padding-top: 1.6rem;
+}
+
+.row-value {
+  position: absolute;
+  top: 0;
+  left: calc(var(--thumb) / 2 + var(--fraction) * (100% - var(--thumb)));
+  transform: translateX(-50%);
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#row-input {
+  display: block;
+  width: 100%;
+  height: 44px; /* easy to grab with a finger */
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* The track: filled in the accent color up to the thumb. */
+#row-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(var(--thumb) / 2 + var(--fraction) * (100% - var(--thumb))),
+    #e2d8cc 0
+  );
+}
+
+#row-input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #e2d8cc;
+}
+
+#row-input::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+#row-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(3px - var(--thumb) / 2);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+#row-input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+#row-input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Dialogs ---------- */
+
+.dialog {
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.25);
+}
+
+.dialog::backdrop {
+  background: rgb(43 37 35 / 0.45);
+}
+
+.dialog h2 {
+  margin-bottom: 1rem;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.button {
+  min-width: 5.5rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
 }
 
 /* ---------- Bottom tab bar ---------- */

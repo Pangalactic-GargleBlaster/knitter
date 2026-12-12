@@ -82,4 +82,4 @@ her data**, which is why the app needs Export/Import backups.
   worker and manifest.
 - **TypeScript**, plus `@webgpu/types` for the GPU API.
 - **WebGPU** for image processing, with a WebGL2 or CPU fallback.
-- **IndexedDB** (planned) for photos, patterns, and progress. localStorage is too small for this.
+- **IndexedDB** for saved patterns and progress (`code/backend/storage.ts`). localStorage is too small for this.

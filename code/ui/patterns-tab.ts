@@ -6,6 +6,8 @@ import { PatternChart, patternThumbnail } from './pattern-chart';
 import type { TabShowDetail } from './tabs';
 
 const THUMBNAIL_SIZE = 56;
+/** "Current row" view: this many stitches per line. */
+const STITCHES_PER_LINE = 5;
 /** Save her row this long after she stops moving the slider. */
 const SAVE_DELAY_MS = 300;
 
@@ -25,9 +27,16 @@ export function setUpPatternsTab(): PatternsTab {
   const slider = document.querySelector<HTMLInputElement>('#row-input')!;
   const rowValue = document.querySelector<HTMLOutputElement>('#row-value')!;
   const rowLast = document.querySelector<HTMLSpanElement>('#row-last')!;
+  const previousButton = document.querySelector<HTMLButtonElement>('#previous-row')!;
+  const nextButton = document.querySelector<HTMLButtonElement>('#next-row')!;
 
-  const chart = new PatternChart(document.querySelector<HTMLCanvasElement>('#chart-canvas')!);
+  const patternArea = document.querySelector<HTMLDivElement>('#pattern-area')!;
+  const chartCanvas = document.querySelector<HTMLCanvasElement>('#chart-canvas')!;
+  const rowView = document.querySelector<HTMLDivElement>('#row-view')!;
+
+  const chart = new PatternChart(chartCanvas);
   let current: SavedPattern | null = null;
+  let showing: 'whole' | 'row' = 'whole';
   let saveTimer: number | undefined;
 
   // --- List ---
@@ -85,6 +94,7 @@ export function setUpPatternsTab(): PatternsTab {
     rowLast.textContent = String(pattern.rows);
     showRow();
     chart.setPattern(pattern);
+    renderRowView();
 
     listScreen.hidden = true;
     patternScreen.hidden = false;
@@ -97,16 +107,86 @@ export function setUpPatternsTab(): PatternsTab {
     const max = Number(slider.max);
     rowValue.textContent = String(row);
     slider.parentElement!.style.setProperty('--fraction', String(max > 1 ? (row - 1) / (max - 1) : 0));
+    previousButton.disabled = row <= 1;
+    nextButton.disabled = row >= max;
   }
 
-  slider.addEventListener('input', () => {
+  slider.addEventListener('input', () => goToRow(Number(slider.value)));
+  previousButton.addEventListener('click', () => goToRow(Number(slider.value) - 1));
+  nextButton.addEventListener('click', () => goToRow(Number(slider.value) + 1));
+
+  /** Make `row` the current row: slider, chart, row view, and (shortly after) storage. */
+  function goToRow(row: number) {
     if (!current) return;
+    row = Math.min(Math.max(row, 1), current.rows);
+    slider.value = String(row);
     showRow();
-    current.currentRow = Number(slider.value);
-    chart.setRow(current.currentRow);
+    if (row === current.currentRow) return;
+    current.currentRow = row;
+    chart.setRow(row);
+    renderRowView();
+    rowView.scrollTop = 0; // a new row starts again from its first stitch
     clearTimeout(saveTimer);
     saveTimer = window.setTimeout(flushSave, SAVE_DELAY_MS);
-  });
+  }
+
+  // --- Whole pattern / current row ---
+
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[name="pattern-show"]')) {
+    input.addEventListener('change', () => {
+      showing = input.value as 'whole' | 'row';
+      patternArea.classList.toggle('showing-row', showing === 'row');
+      chartCanvas.hidden = showing === 'row';
+      rowView.hidden = showing !== 'row';
+      rowView.scrollTop = 0;
+      renderRowView();
+    });
+  }
+
+  /**
+   * The current row's stitches in lines of STITCHES_PER_LINE, left to right as on the chart,
+   * each line with the numbers of its first and last stitch above it.
+   */
+  function renderRowView() {
+    if (!current || showing !== 'row') return;
+    const { columns, rows, cells, colors } = current;
+    const top = (rows - current.currentRow) * columns; // the row's first cell (rows are stored top first)
+
+    const lines: HTMLDivElement[] = [];
+    for (let start = 0; start < columns; start += STITCHES_PER_LINE) {
+      const count = Math.min(STITCHES_PER_LINE, columns - start);
+      const line = document.createElement('div');
+      line.className = 'row-line';
+
+      const labels = document.createElement('div');
+      labels.className = 'row-line-labels';
+      const first = document.createElement('span');
+      first.textContent = String(start + 1);
+      labels.append(first);
+      if (count > 1) {
+        const last = document.createElement('span');
+        last.className = 'last';
+        last.textContent = String(start + count);
+        last.style.gridColumn = String(count); // over the line's last stitch, even if the line is short
+        labels.append(last);
+      }
+
+      const stitches = document.createElement('div');
+      stitches.className = 'row-line-stitches';
+      for (let i = 0; i < count; i++) {
+        const stitch = document.createElement('span');
+        stitch.className = 'stitch';
+        const color = colors[cells[top + start + i]];
+        if (color) stitch.style.background = color;
+        else stitch.classList.add('empty'); // off the photo
+        stitches.append(stitch);
+      }
+
+      line.append(labels, stitches);
+      lines.push(line);
+    }
+    rowView.replaceChildren(...lines);
+  }
 
   /** Store her row now if a save is waiting. */
   function flushSave() {

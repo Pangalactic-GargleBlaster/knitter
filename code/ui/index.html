@@ -119,11 +119,24 @@
 
         <!-- One pattern, for knitting -->
         <div id="pattern-screen" class="split" hidden>
-          <div class="image-area">
+          <div id="pattern-area" class="image-area">
             <canvas id="chart-canvas" class="chart-canvas" aria-label="Pattern chart"></canvas>
+            <!-- "Current row": the row's stitches, 5 per line, numbered -->
+            <div id="row-view" class="row-view" aria-label="Current row" hidden></div>
             <button id="back-to-list" class="overlay-button top-left" type="button">‹ My patterns</button>
           </div>
           <div class="params">
+            <div class="segmented" role="radiogroup" aria-label="Show">
+              <label>
+                <input type="radio" name="pattern-show" value="whole" checked />
+                <span>Whole pattern</span>
+              </label>
+              <label>
+                <input type="radio" name="pattern-show" value="row" />
+                <span>Current row</span>
+              </label>
+            </div>
+
             <h1 id="pattern-title" class="pattern-title"></h1>
 
             <h2>Row</h2>
@@ -134,6 +147,10 @@
                 <span id="row-first">1</span>
                 <span id="row-last"></span>
               </div>
+            </div>
+            <div class="row-steps">
+              <button id="previous-row" class="button" type="button">‹ Previous row</button>
+              <button id="next-row" class="button primary" type="button">Next row ›</button>
             </div>
           </div>
         </div>

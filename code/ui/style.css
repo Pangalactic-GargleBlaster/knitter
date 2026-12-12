@@ -490,6 +490,64 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+.segmented + .pattern-title {
+  margin-top: 1.25rem;
+}
+
+/*
+ * "Current row": the area is only as tall as the stitches need, up to a square
+ * (as tall as the window is wide); longer rows scroll inside it instead.
+ */
+.image-area.showing-row {
+  aspect-ratio: auto;
+}
+
+.row-view {
+  max-height: 100vw;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* 5% margin left and right; room at the top for the "My patterns" button. */
+  padding: 3.4rem 5% 1rem;
+}
+
+.row-line + .row-line {
+  margin-top: 1rem; /* the gap between lines */
+}
+
+/* Five columns, like the stitches below, so each number sits over its stitch. */
+.row-line-labels,
+.row-line-stitches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+
+.row-line-labels {
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-line-labels span:first-child {
+  grid-column: 1;
+}
+
+.row-line-labels .last {
+  justify-self: end;
+}
+
+.stitch {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(43 37 35 / 0.15); /* keeps very light yarns visible */
+}
+
+.stitch.empty {
+  box-shadow: inset 0 0 0 1px rgb(43 37 35 / 0.3);
+}
+
 /*
  * Row slider: first and last row under its ends, the selected row above the thumb.
  * --fraction (0..1, set from code) is where the thumb is along the track.
@@ -576,6 +634,23 @@ h2 {
 
 #row-input:disabled {
   opacity: 0.5;
+  cursor: default;
+}
+
+/* Previous / next row: two big, equal buttons under the slider. */
+.row-steps {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.row-steps .button {
+  flex: 1;
+  min-height: 48px;
+}
+
+.button:disabled {
+  opacity: 0.4;
   cursor: default;
 }
 

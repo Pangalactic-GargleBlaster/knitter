@@ -86,7 +86,7 @@ function setUpSave(view: PhotoView, onSaved: (id: string) => void) {
 
   button.addEventListener('click', () => {
     if (!view.currentPattern()) {
-      alert("The pattern isn't ready yet. Wait a moment and try again.");
+      alert('Lo schema non è ancora pronto. Aspetta un momento e riprova.');
       return;
     }
     nameInput.value = '';
@@ -118,7 +118,7 @@ function setUpSave(view: PhotoView, onSaved: (id: string) => void) {
     try {
       await putPattern(saved);
     } catch {
-      alert("Sorry, the pattern couldn't be saved.");
+      alert('Purtroppo non è stato possibile salvare lo schema.');
       return;
     }
     onSaved(saved.id);
@@ -150,7 +150,7 @@ function setUpPhoto(canvas: HTMLCanvasElement, view: PhotoView, analysis: CellAn
       await image.decode();
     } catch {
       URL.revokeObjectURL(url);
-      alert("Sorry, that photo couldn't be opened. Try a JPEG or PNG.");
+      alert('Purtroppo non è stato possibile aprire questa foto. Prova con un JPEG o un PNG.');
       return;
     }
 
@@ -210,8 +210,8 @@ function setUpGridSize(view: PhotoView) {
       if (w !== null && h !== null && s !== null) {
         grid = gridFromDimensions(w, h, s);
         summary.textContent = grid
-          ? `${grid.columns} stitches × ${grid.rows} rows`
-          : `That's more than ${MAX_STITCHES} stitches across or rows tall. Try a bigger stitch size.`;
+          ? `${grid.columns} maglie × ${grid.rows} ferri`
+          : `Sono più di ${MAX_STITCHES} maglie in larghezza o ferri in altezza. Prova con una maglia più grande.`;
       }
     }
 

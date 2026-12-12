@@ -79,10 +79,10 @@ export class ColorList {
   private refresh() {
     const items = this.items();
     items.forEach((item, i) => {
-      item.querySelector('.color-picker')!.setAttribute('aria-label', `Color ${i + 1}`);
+      item.querySelector('.color-picker')!.setAttribute('aria-label', `Colore ${i + 1}`);
       const removeButton = item.querySelector<HTMLButtonElement>('.remove-color')!;
       removeButton.hidden = items.length <= MIN_COLORS;
-      removeButton.setAttribute('aria-label', `Remove color ${i + 1}`);
+      removeButton.setAttribute('aria-label', `Rimuovi il colore ${i + 1}`);
     });
   }
 

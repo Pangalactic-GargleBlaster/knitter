@@ -41,7 +41,7 @@ export class CellAnalysis {
     if (!device) {
       this.unsupported = true;
       this.onMeasured?.(null);
-      this.histogram.setMessage("This device doesn't support WebGPU, which Knitter needs to read the photo.");
+      this.histogram.setMessage('Questo dispositivo non supporta WebGPU, che serve a Knitter per leggere la foto.');
       return;
     }
     const processor = await ImageProcessor.create(device, image);
@@ -81,7 +81,7 @@ export class CellAnalysis {
     } catch (error) {
       console.error(error);
       this.onMeasured?.(null);
-      this.histogram.setMessage('Something went wrong while reading the photo.');
+      this.histogram.setMessage('Qualcosa è andato storto durante la lettura della foto.');
     } finally {
       this.running = false;
       this.cleanUp();

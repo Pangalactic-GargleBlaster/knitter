@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#8e3b46" />
-    <meta name="description" content="Turn photos into knitting charts." />
+    <meta name="description" content="Trasforma le foto in schemi a maglia." />
     <!-- iOS home-screen app -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Knitter" />
@@ -19,85 +19,85 @@
       <!-- Tab 1: create a new pattern -->
       <section id="tab-create" class="tab split" aria-labelledby="tab-button-create">
         <div class="image-area">
-          <canvas id="photo-canvas" aria-label="Selected photo with pattern grid" hidden></canvas>
+          <canvas id="photo-canvas" aria-label="Foto scelta con la griglia dello schema" hidden></canvas>
           <button id="choose-photo" class="choose-photo" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
               <circle cx="12" cy="13" r="4" />
             </svg>
-            <span>Choose a photo</span>
+            <span>Scegli una foto</span>
           </button>
-          <button id="save-pattern" class="overlay-button top-right" type="button" hidden>Save pattern</button>
-          <button id="change-photo" class="overlay-button bottom-right" type="button" hidden>Change photo</button>
+          <button id="save-pattern" class="overlay-button top-right" type="button" hidden>Salva schema</button>
+          <button id="change-photo" class="overlay-button bottom-right" type="button" hidden>Cambia foto</button>
           <input id="photo-input" type="file" accept="image/*" hidden />
         </div>
 
         <div class="params">
-          <div class="segmented" role="radiogroup" aria-label="Show">
+          <div class="segmented" role="radiogroup" aria-label="Mostra">
             <label>
               <input type="radio" name="view-mode" value="image" checked />
-              <span>Image</span>
+              <span>Immagine</span>
             </label>
             <label>
               <input type="radio" name="view-mode" value="pattern" />
-              <span>Pattern</span>
+              <span>Schema</span>
             </label>
           </div>
 
-          <h2>Colors</h2>
+          <h2>Colori</h2>
           <ul id="color-list" class="color-list">
             <li id="add-color-item">
-              <button id="add-color" class="add-color" type="button" aria-label="Add a color">+</button>
+              <button id="add-color" class="add-color" type="button" aria-label="Aggiungi un colore">+</button>
             </li>
           </ul>
 
-          <h2>Pattern from</h2>
-          <div class="segmented" role="radiogroup" aria-label="Pattern from">
+          <h2>Basato su</h2>
+          <div class="segmented" role="radiogroup" aria-label="Basato su">
             <label>
               <input type="radio" name="measure" value="brightness" checked />
-              <span>Brightness</span>
+              <span>Luminosità</span>
             </label>
             <label>
               <input type="radio" name="measure" value="sharpness" />
-              <span>Sharpness</span>
+              <span>Contorni</span>
             </label>
           </div>
           <div id="histogram"></div>
 
-          <h2>Grid size</h2>
-          <div class="segmented" role="radiogroup" aria-label="Grid size">
+          <h2>Dimensioni della griglia</h2>
+          <div class="segmented" role="radiogroup" aria-label="Dimensioni della griglia">
             <label>
               <input type="radio" name="grid-mode" value="stitches" checked />
-              <span>Number of stitches</span>
+              <span>Numero di maglie</span>
             </label>
             <label>
               <input type="radio" name="grid-mode" value="dimensions" />
-              <span>Dimensions</span>
+              <span>Misure</span>
             </label>
           </div>
 
           <div id="fields-stitches" class="field-row">
             <label class="field">
-              <span>Width</span>
-              <input id="stitches-width" type="text" value="30" inputmode="numeric" autocomplete="off" placeholder="stitches" />
+              <span>Larghezza</span>
+              <input id="stitches-width" type="text" value="30" inputmode="numeric" autocomplete="off" placeholder="maglie" />
             </label>
             <label class="field">
-              <span>Height</span>
-              <input id="stitches-height" type="text" value="30" inputmode="numeric" autocomplete="off" placeholder="rows" />
+              <span>Altezza</span>
+              <input id="stitches-height" type="text" value="30" inputmode="numeric" autocomplete="off" placeholder="ferri" />
             </label>
           </div>
 
           <div id="fields-dimensions" class="field-row" hidden>
             <label class="field">
-              <span>Width (cm)</span>
+              <span>Larghezza (cm)</span>
               <input id="dimensions-width" type="text" value="30" inputmode="decimal" autocomplete="off" />
             </label>
             <label class="field">
-              <span>Height (cm)</span>
+              <span>Altezza (cm)</span>
               <input id="dimensions-height" type="text" value="30" inputmode="decimal" autocomplete="off" />
             </label>
             <label class="field">
-              <span>Stitch size (cm)</span>
+              <span>Maglia (cm)</span>
               <input id="dimensions-stitch" type="text" value="1" inputmode="decimal" autocomplete="off" />
             </label>
           </div>
@@ -111,8 +111,8 @@
         <!-- The list of saved patterns -->
         <div id="pattern-list-screen">
           <div id="patterns-empty" class="empty-state">
-            <h2>No patterns yet</h2>
-            <p>Patterns you save will show up here, along with your progress.</p>
+            <h2>Ancora nessuno schema</h2>
+            <p>Gli schemi che salvi appariranno qui, insieme ai tuoi progressi.</p>
           </div>
           <ul id="pattern-list" class="pattern-list"></ul>
         </div>
@@ -120,37 +120,37 @@
         <!-- One pattern, for knitting -->
         <div id="pattern-screen" class="split" hidden>
           <div id="pattern-area" class="image-area">
-            <canvas id="chart-canvas" class="chart-canvas" aria-label="Pattern chart"></canvas>
+            <canvas id="chart-canvas" class="chart-canvas" aria-label="Schema"></canvas>
             <!-- "Current row": the row's stitches, 5 per line, numbered -->
-            <div id="row-view" class="row-view" aria-label="Current row" hidden></div>
-            <button id="back-to-list" class="overlay-button top-left" type="button">‹ My patterns</button>
+            <div id="row-view" class="row-view" aria-label="Ferro attuale" hidden></div>
+            <button id="back-to-list" class="overlay-button top-left" type="button">‹ I miei schemi</button>
           </div>
           <div class="params">
-            <div class="segmented" role="radiogroup" aria-label="Show">
+            <div class="segmented" role="radiogroup" aria-label="Mostra">
               <label>
                 <input type="radio" name="pattern-show" value="whole" checked />
-                <span>Whole pattern</span>
+                <span>Schema intero</span>
               </label>
               <label>
                 <input type="radio" name="pattern-show" value="row" />
-                <span>Current row</span>
+                <span>Ferro attuale</span>
               </label>
             </div>
 
             <h1 id="pattern-title" class="pattern-title"></h1>
 
-            <h2>Row</h2>
+            <h2>Ferro</h2>
             <div class="row-slider">
               <output id="row-value" class="row-value" for="row-input"></output>
-              <input id="row-input" type="range" min="1" max="1" step="1" value="1" aria-label="Current row" />
+              <input id="row-input" type="range" min="1" max="1" step="1" value="1" aria-label="Ferro attuale" />
               <div class="row-ends">
                 <span id="row-first">1</span>
                 <span id="row-last"></span>
               </div>
             </div>
             <div class="row-steps">
-              <button id="previous-row" class="button" type="button">‹ Previous row</button>
-              <button id="next-row" class="button primary" type="button">Next row ›</button>
+              <button id="previous-row" class="button" type="button" aria-label="Ferro precedente">‹ Precedente</button>
+              <button id="next-row" class="button primary" type="button" aria-label="Ferro successivo">Successivo ›</button>
             </div>
           </div>
         </div>
@@ -159,23 +159,23 @@
 
     <dialog id="save-dialog" class="dialog" aria-labelledby="save-dialog-title">
       <form method="dialog">
-        <h2 id="save-dialog-title">Save pattern</h2>
+        <h2 id="save-dialog-title">Salva schema</h2>
         <label class="field">
-          <span>Name</span>
+          <span>Nome</span>
           <input id="save-name" type="text" required pattern=".*\S.*" maxlength="80" autocomplete="off" enterkeyhint="done" />
         </label>
         <div class="dialog-buttons">
           <!-- type="button" so pressing Enter in the name field saves instead of cancelling. -->
-          <button id="save-cancel" class="button" type="button">Cancel</button>
-          <button class="button primary" type="submit">Save</button>
+          <button id="save-cancel" class="button" type="button">Annulla</button>
+          <button class="button primary" type="submit">Salva</button>
         </div>
       </form>
     </dialog>
 
-    <nav class="tab-bar" role="tablist" aria-label="Sections">
+    <nav class="tab-bar" role="tablist" aria-label="Sezioni">
       <button id="tab-button-create" role="tab" data-tab="tab-create" aria-selected="true" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        <span>New pattern</span>
+        <span>Nuovo schema</span>
       </button>
       <button id="tab-button-patterns" role="tab" data-tab="tab-patterns" aria-selected="false" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -184,13 +184,13 @@
           <rect x="4" y="14" width="6" height="6" rx="1" />
           <rect x="14" y="14" width="6" height="6" rx="1" />
         </svg>
-        <span>My patterns</span>
+        <span>I miei schemi</span>
       </button>
     </nav>
 
     <div id="update-banner" hidden>
-      <span>A new version is ready.</span>
-      <button id="update-button" type="button">Update</button>
+      <span>È disponibile una nuova versione.</span>
+      <button id="update-button" type="button">Aggiorna</button>
     </div>
     <script type="module" src="./main.ts"></script>
   </body>

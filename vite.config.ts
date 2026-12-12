@@ -20,7 +20,8 @@ export default defineConfig({
       manifest: {
         name: 'Knitter',
         short_name: 'Knitter',
-        description: 'Turn photos into knitting charts.',
+        description: 'Trasforma le foto in schemi a maglia.',
+        lang: 'it',
         theme_color: '#8e3b46',
         background_color: '#fbf7f2',
         display: 'standalone',

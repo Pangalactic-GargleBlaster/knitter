@@ -68,7 +68,7 @@ export function setUpPatternsTab(): PatternsTab {
     const name = document.createElement('strong');
     name.textContent = pattern.name;
     const details = document.createElement('span');
-    details.textContent = `Row ${pattern.currentRow} of ${pattern.rows} · ${pattern.columns} × ${pattern.rows} stitches`;
+    details.textContent = `Ferro ${pattern.currentRow} di ${pattern.rows} · ${pattern.columns} × ${pattern.rows} maglie`;
     info.append(name, details);
 
     button.append(thumb, info);
@@ -195,7 +195,7 @@ export function setUpPatternsTab(): PatternsTab {
     saveTimer = undefined;
     if (!current) return;
     current.updatedAt = Date.now();
-    putPattern(current).catch(() => alert("Sorry, your progress couldn't be saved."));
+    putPattern(current).catch(() => alert('Purtroppo non è stato possibile salvare i tuoi progressi.'));
   }
 
   // The app may be closed or suspended at any moment: don't lose a waiting save.

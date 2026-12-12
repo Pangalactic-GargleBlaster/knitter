@@ -19,7 +19,7 @@ const BOTTOM_SPACE = 8;
 /** Left/right padding so handles at the ends aren't cut off. */
 const PAD_X = 12;
 
-const DEFAULT_MESSAGE = 'Choose a photo and a grid size to see the stitches here.';
+const DEFAULT_MESSAGE = 'Scegli una foto e le dimensioni della griglia per vedere qui le maglie.';
 
 export class HistogramView {
   /** Called whenever the lines move (by dragging, or because colors or the photo changed). */
@@ -43,7 +43,7 @@ export class HistogramView {
     container.classList.add('histogram');
     this.svg = document.createElementNS(SVG_NS, 'svg');
     this.svg.setAttribute('height', String(HEIGHT));
-    this.svg.setAttribute('aria-label', 'Brightness histogram');
+    this.svg.setAttribute('aria-label', 'Istogramma delle maglie');
     this.message = document.createElement('p');
     this.message.className = 'histogram-message';
     container.append(this.svg, this.message);
@@ -177,7 +177,7 @@ export class HistogramView {
     const thresholds = this.thresholds();
     this.message.textContent = thresholds
       ? ''
-      : `This part of the photo doesn't have enough different levels for ${this.colors.length} colors.`;
+      : `Questa parte della foto non ha abbastanza livelli diversi per ${this.colors.length} colori.`;
 
     // Bars
     const bars = el('g', { class: 'bars' });

@@ -3,6 +3,7 @@
 import { gridFromDimensions, gridFromStitches, isStitchCount, MAX_STITCHES, parseNumber } from '../backend/grid';
 import type { GridSize } from '../backend/grid';
 import { assignColors } from '../backend/histogram';
+import { nearestColors } from '../backend/nearest-color';
 import { newPatternId, type SavedPattern } from '../backend/pattern';
 import { gradientMagnitude } from '../backend/sharpness';
 import { putPattern } from '../backend/storage';
@@ -11,7 +12,7 @@ import { ColorList } from './color-list';
 import { HistogramView } from './histogram-view';
 import { PhotoView, type ViewMode } from './photo-view';
 
-type Measure = 'brightness' | 'sharpness';
+type Measure = 'auto' | 'brightness' | 'sharpness';
 
 /** `onSaved` is called with the new pattern's id once it's stored. */
 export function setUpCreateTab(onSaved: (id: string) => void) {
@@ -21,15 +22,16 @@ export function setUpCreateTab(onSaved: (id: string) => void) {
   const colors = new ColorList(document.querySelector<HTMLUListElement>('#color-list')!);
   const histogram = new HistogramView(document.querySelector<HTMLDivElement>('#histogram')!);
   histogram.setColors(colors.colors());
-  colors.onChange = () => histogram.setColors(colors.colors());
 
   const analysis = new CellAnalysis(view, histogram);
   view.onViewChange = () => analysis.refresh();
 
-  // What each stitch's value is: its brightness, or its sharpness (how much brightness
-  // changes around it, computed on the grid of cell brightness values).
-  let measure: Measure = 'brightness';
-  /** The GPU's cell brightness values, and the values the histogram and pattern use. */
+  // How each stitch gets its color:
+  //   auto       - the yarn color closest to the stitch's average color (no histogram);
+  //   brightness - by brightness range, with the histogram's lines;
+  //   sharpness  - the same, on how much brightness changes around the stitch ("Contorni").
+  let measure: Measure = 'auto';
+  /** The GPU's measurements, and the values the histogram uses (brightness or sharpness). */
   let measured: MeasuredCells | null = null;
   let values: MeasuredCells | null = null;
 
@@ -38,7 +40,26 @@ export function setUpCreateTab(onSaved: (id: string) => void) {
       measured && measure === 'sharpness'
         ? { ...measured, values: gradientMagnitude(measured.values, measured.columns, measured.rows) }
         : measured;
-    histogram.setValues(values?.values ?? null); // reports its lines -> pattern below
+    histogram.setValues(values?.values ?? null); // reports its lines -> updatePattern
+    if (measure === 'auto') updatePattern();
+  }
+
+  /**
+   * Rebuild the pattern. Runs whenever new measurements arrive (pan/zoom/grid), the mode
+   * changes, a histogram line is dragged, or the colors change.
+   */
+  function updatePattern() {
+    if (!values) {
+      view.setPattern(null);
+      return;
+    }
+    const palette = colors.colors();
+    const cells =
+      measure === 'auto'
+        ? nearestColors(values.colors, values.values, palette)
+        : // No lines (too little contrast for this many colors): everything gets the first color.
+          assignColors(values.values, histogram.thresholds() ?? []);
+    view.setPattern({ columns: values.columns, rows: values.rows, cells, colors: palette });
   }
 
   analysis.onMeasured = (cells) => {
@@ -46,25 +67,24 @@ export function setUpCreateTab(onSaved: (id: string) => void) {
     updateValues();
   };
 
+  histogram.onThresholdsChange = () => {
+    if (measure !== 'auto') updatePattern();
+  };
+
+  colors.onChange = () => {
+    histogram.setColors(colors.colors()); // reports its lines -> updatePattern
+    if (measure === 'auto') updatePattern();
+  };
+
   for (const input of document.querySelectorAll<HTMLInputElement>('input[name="measure"]')) {
     input.addEventListener('change', () => {
       measure = input.value as Measure;
+      histogram.setChartHidden(measure === 'auto');
       histogram.resetThresholds(); // brightness and sharpness have different ranges
       updateValues();
     });
   }
-
-  // The pattern: each cell gets the color of its range. Rebuilt whenever new measurements
-  // arrive (pan/zoom/grid), the measure changes, a line is dragged, or the colors change.
-  histogram.onThresholdsChange = (thresholds) => {
-    if (!values) {
-      view.setPattern(null);
-      return;
-    }
-    // No lines (too little contrast for this many colors): everything gets the first color.
-    const cells = assignColors(values.values, thresholds ?? []);
-    view.setPattern({ columns: values.columns, rows: values.rows, cells, colors: colors.colors() });
-  };
+  histogram.setChartHidden(measure === 'auto');
 
   for (const input of document.querySelectorAll<HTMLInputElement>('input[name="view-mode"]')) {
     input.addEventListener('change', () => view.setMode(input.value as ViewMode));

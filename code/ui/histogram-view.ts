@@ -31,6 +31,8 @@ export class HistogramView {
   private colors: string[] = [];
   private histogram: Histogram | null = null;
   private customMessage: string | null = null;
+  /** Chart not needed (Automatico): show only problems like "no WebGPU". */
+  private chartHidden = false;
   /**
    * Where she put the lines. If the visible range gets narrower (zooming, panning) the lines
    * are drawn squeezed into it, but her choice is kept for when the range widens again.
@@ -39,7 +41,7 @@ export class HistogramView {
   private chosen: number[] | null = null;
   private drag: { index: number; pointerId: number } | null = null;
 
-  constructor(container: HTMLElement) {
+  constructor(private readonly container: HTMLElement) {
     container.classList.add('histogram');
     this.svg = document.createElementNS(SVG_NS, 'svg');
     this.svg.setAttribute('height', String(HEIGHT));
@@ -72,6 +74,13 @@ export class HistogramView {
     this.histogram = values ? buildHistogram(values) : null;
     this.render();
     this.notify();
+  }
+
+  /** Hide the chart and its lines; messages about problems (no WebGPU, errors) still show. */
+  setChartHidden(hidden: boolean) {
+    this.chartHidden = hidden;
+    this.container.classList.toggle('chart-hidden', hidden);
+    this.render();
   }
 
   /** Forget where she put the lines (spread them evenly again), e.g. when the values mean something else. */
@@ -169,6 +178,10 @@ export class HistogramView {
     this.svg.setAttribute('viewBox', `0 0 ${width} ${HEIGHT}`);
     this.svg.replaceChildren();
 
+    if (this.chartHidden) {
+      this.message.textContent = this.customMessage ?? '';
+      return;
+    }
     if (!h || width === 0 || this.colors.length === 0) {
       this.message.textContent = this.customMessage ?? DEFAULT_MESSAGE;
       return;

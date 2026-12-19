@@ -346,6 +346,15 @@ h2 {
   padding-bottom: 0.75rem;
 }
 
+/* Automatico: no chart, just a message box if something's wrong (and nothing otherwise). */
+.histogram.chart-hidden svg {
+  display: none;
+}
+
+.histogram.chart-hidden .histogram-message:not(:empty) {
+  padding-top: 0.75rem;
+}
+
 .color-picker {
   display: block;
   width: var(--swatch);
@@ -530,12 +539,13 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-.row-line-labels span:first-child {
-  grid-column: 1;
+/* Each number is centered over its stitch: the first over column 1, the last over its column. */
+.row-line-labels span {
+  justify-self: center;
 }
 
-.row-line-labels .last {
-  justify-self: end;
+.row-line-labels span:first-child {
+  grid-column: 1;
 }
 
 .stitch {

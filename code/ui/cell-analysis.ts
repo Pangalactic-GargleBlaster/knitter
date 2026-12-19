@@ -1,5 +1,5 @@
 // Keeps the measurements in sync with the photo and grid: whenever the grid, zoom or pan
-// changes, measure every stitch cell's brightness on the GPU and report it (onMeasured).
+// changes, measure every stitch cell's brightness and color on the GPU and report them (onMeasured).
 // The histogram is only used here for messages (no WebGPU, errors).
 // At most one GPU measurement runs at a time; changes that arrive meanwhile are
 // coalesced into a single follow-up, so dragging stays smooth.
@@ -9,9 +9,12 @@ import { ImageProcessor } from '../backend/image-processor';
 import type { HistogramView } from './histogram-view';
 import type { PhotoView } from './photo-view';
 
-/** Brightness of every cell (0-255, -1 = off the photo), row by row from the top. */
+/** Every cell's measurements, row by row from the top. */
 export interface MeasuredCells {
+  /** Brightness 0-255 (or something derived from it, like sharpness); -1 = off the photo. */
   values: Float32Array;
+  /** Average color, sRGB 0-255, three numbers (R, G, B) per cell. */
+  colors: Uint8Array;
   columns: number;
   rows: number;
 }
@@ -72,11 +75,11 @@ export class CellAnalysis {
           continue;
         }
         const { region, grid } = selection;
-        const values = await processor.sampleCells(region, grid.columns, grid.rows);
+        const { brightness, colors } = await processor.sampleCells(region, grid.columns, grid.rows);
         // Show it even if the view has moved since (it's at most a frame old): while she's
         // dragging, every result is overtaken by a newer request, and waiting would mean
         // nothing updates until she lets go.
-        this.publish({ values, columns: grid.columns, rows: grid.rows });
+        this.publish({ values: brightness, colors, columns: grid.columns, rows: grid.rows });
       } while (this.stale);
     } catch (error) {
       console.error(error);
